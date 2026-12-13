@@ -100,7 +100,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;audio();
   else if(S.screen==='shop'){if(e.code==='Digit1')buy('rod');if(e.code==='Digit2')buy('lure');
     if(e.code==='Digit3')buy('line');if(e.code==='Enter'||e.code==='Space'||e.code==='KeyB')S.screen='play';}
   else if(S.screen==='play'){
-    if(e.code==='KeyB')S.screen='shop';
+    if(e.code==='KeyB'&&S.phase==='idle'&&!S.charging)S.screen='shop';
     if(e.code==='Space')press();
   }});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')release();});
@@ -141,7 +141,7 @@ function press(){
     S.phase='idle';say('Too soon — you yanked the bait away. Cast again.');splash(S.bob.x,WATER,10);}
 }
 function release(){
-  if(!S.charging)return;S.charging=false;
+  if(!S.charging||S.screen!=='play'){S.charging=false;return;}S.charging=false;
   const dist=180+S.aim*520*(0.75+S.rod*0.14)+S.power*190;
   const tx=clamp(ROD_TIP.x+dist,430,1230);
   const T=0.85+S.power*0.35;
@@ -595,7 +595,7 @@ if(shot){
   if(shot==='title'){S.screen='title';S.clock=S.day*0.06;}
   if(shot==='cast'){S.clock=S.day*0.22;S.phase='waiting';S.bob={x:880,y:WATER,vx:0,vy:0};
     S.fish={sp:SPECIES[2],x:826,y:WATER+48,dir:1,ph:1,size:1.15,state:'approach'};
-    S.log=[{name:'Bluegill',kg:0.62,val:9,sp:SPECIES[1]},{name:'Amber Perch',kg:1.1,val:16,sp:SPECIES[3]}];
+    S.biteAt=S.t+999;S.log=[{name:'Bluegill',kg:0.62,val:9,sp:SPECIES[1]},{name:'Amber Perch',kg:1.1,val:16,sp:SPECIES[3]}];
     S.coins=25;S.totalVal=25;say('Something is circling the bait…');}
   if(shot==='fight'){S.clock=S.day*0.45;S.phase='reeling';S.bob={x:820,y:WATER,vx:0,vy:0};
     S.fish={sp:SPECIES[5],x:760,y:WATER+34,dir:-1,ph:2,size:1.3,state:'hooked'};
